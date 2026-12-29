@@ -12180,6 +12180,15 @@ IMAGE_B85 = (
     "m6{>+k>k!>d&=h@G{yH86;`uV1}bQ`1s$YyaK%_~wdMez8@B5J{!;n%(*@4fu)=LSIR300000NkvXXu0mjf"
 )
 
-os.makedirs("/output", exist_ok=True)
-with open("/output/entry.png", "wb") as f:
-    f.write(base64.b85decode(IMAGE_B85))
+def main() -> None:
+    png = base64.b85decode(IMAGE_B85)
+    # Guard against a corrupted embed: a PNG always starts with this signature.
+    if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("embedded image is not a PNG")
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.png", "wb") as f:
+        f.write(png)
+
+
+if __name__ == "__main__":
+    main()
